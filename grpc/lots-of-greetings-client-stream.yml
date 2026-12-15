@@ -1,0 +1,17 @@
+info:
+  name: lots-of-greetings-client-stream
+  type: grpc
+  seq: 2
+
+grpc:
+  url: "{{grpcUrl}}"
+  method: /hello.HelloService/LotsOfGreetings
+  methodType: client-streaming
+  message:
+    - title: message 1
+      message: |-
+        { "greeting": "hello" }
+    - title: message 2
+      message: |-
+        { "greeting": "world" }
+  auth: inherit

@@ -1,0 +1,53 @@
+info:
+  name: post-json
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{baseUrl}}/post"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "bruno",
+        "type": "api-client"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response echoes json body", () => {
+          expect(res.body).to.have.property("json");
+          expect(res.body.json).to.have.property("name", "bruno");
+          expect(res.body.json).to.have.property("type", "api-client");
+        });
+
+        test("content-type is application/json", () => {
+          expect(res.body.headers["Content-Type"]).to.include("application/json");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.json.name
+      operator: eq
+      value: bruno
+    - expression: res.body.json.type
+      operator: eq
+      value: api-client
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

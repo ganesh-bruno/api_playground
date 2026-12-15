@@ -1,0 +1,17 @@
+info:
+  name: bidi-hello
+  type: grpc
+  seq: 4
+
+grpc:
+  url: "{{grpcUrl}}"
+  method: /hello.HelloService/BidiHello
+  methodType: bidi-streaming
+  message:
+    - title: message 1
+      message: |-
+        { "greeting": "ping" }
+    - title: message 2
+      message: |-
+        { "greeting": "pong" }
+  auth: inherit

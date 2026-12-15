@@ -1,0 +1,15 @@
+info:
+  name: echo
+  type: websocket
+  seq: 1
+
+websocket:
+  url: "{{wsUrl}}"
+  message:
+    type: text
+    data: hello from bruno
+  auth: inherit
+
+settings:
+  timeout: 30000
+  keepAliveInterval: 0

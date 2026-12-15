@@ -1,0 +1,46 @@
+info:
+  name: basic
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/basic-auth/{{username}}/{{password}}"
+  auth:
+    type: basic
+    username: "{{username}}"
+    password: "{{password}}"
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("authenticated is true", () => {
+          expect(res.body).to.have.property("authenticated", true);
+        });
+
+        test("response has user field", () => {
+          expect(res.body).to.have.property("user");
+          expect(res.body.user).to.be.a("string");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.authenticated
+      operator: eq
+      value: "true"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

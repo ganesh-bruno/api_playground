@@ -1,0 +1,14 @@
+info:
+  name: lots-of-replies-server-stream
+  type: grpc
+  seq: 3
+
+grpc:
+  url: "{{grpcUrl}}"
+  method: /hello.HelloService/LotsOfReplies
+  methodType: server-streaming
+  message:
+    - title: message 1
+      message: |-
+        { "greeting": "bruno" }
+  auth: inherit

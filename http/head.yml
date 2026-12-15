@@ -1,0 +1,34 @@
+info:
+  name: head
+  type: http
+  seq: 10
+
+http:
+  method: HEAD
+  url: "{{baseUrl}}/get"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has no body (HEAD)", () => {
+          expect(res.body).to.satisfy((b) => b === null || b === "" || (typeof b === "object" && Object.keys(b).length === 0));
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

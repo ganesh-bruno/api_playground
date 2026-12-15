@@ -1,0 +1,35 @@
+info:
+  name: post-form-urlencoded
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/post"
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response echoes form data", () => {
+          expect(res.body).to.have.property("form");
+          expect(res.body.form).to.be.an("object");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

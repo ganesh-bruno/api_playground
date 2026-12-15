@@ -1,0 +1,73 @@
+info:
+  name: query-pokemon
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{gqlUrl}}"
+  body:
+    query: |-
+      query GetPokemon($name: String!) {
+        pokemon(name: $name) {
+          id
+          name
+          height
+          weight
+          types {
+            type {
+              name
+            }
+          }
+        }
+      }
+    variables: |-
+      {
+        "name": "pikachu"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has data field", () => {
+          expect(res.body).to.have.property("data");
+        });
+
+        test("pokemon data is returned", () => {
+          expect(res.body.data).to.have.property("pokemon");
+          expect(res.body.data.pokemon).to.have.property("name");
+          expect(res.body.data.pokemon.name.toLowerCase()).to.equal("pikachu");
+        });
+
+        test("pokemon has id, height and weight", () => {
+          const pokemon = res.body.data.pokemon;
+          expect(pokemon).to.have.property("id");
+          expect(pokemon).to.have.property("height");
+          expect(pokemon).to.have.property("weight");
+        });
+
+        test("no graphql errors", () => {
+          expect(res.body).to.not.have.property("errors");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.pokemon.name
+      operator: eq
+      value: Pikachu
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

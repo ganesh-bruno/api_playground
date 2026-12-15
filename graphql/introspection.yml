@@ -1,0 +1,60 @@
+info:
+  name: introspection
+  type: graphql
+  seq: 3
+
+graphql:
+  method: POST
+  url: "{{gqlUrl}}"
+  body:
+    query: |-
+      query IntrospectionQuery {
+        __schema {
+          queryType { name }
+          mutationType { name }
+          subscriptionType { name }
+          types {
+            name
+            kind
+          }
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has data field", () => {
+          expect(res.body).to.have.property("data");
+        });
+
+        test("schema has __schema", () => {
+          expect(res.body.data).to.have.property("__schema");
+        });
+
+        test("schema has types array", () => {
+          expect(res.body.data.__schema).to.have.property("types");
+          expect(res.body.data.__schema.types).to.be.an("array").that.is.not.empty;
+        });
+
+        test("no graphql errors", () => {
+          expect(res.body).to.not.have.property("errors");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

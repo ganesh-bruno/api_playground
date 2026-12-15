@@ -1,0 +1,25 @@
+name: dev
+variables:
+  - name: baseUrl
+    value: https://httpbin.org
+  - name: gqlUrl
+    value: https://graphql-pokeapi.vercel.app/api/graphql
+  - name: wsUrl
+    value: wss://echo.websocket.org
+  - name: grpcUrl
+    value: grpc.postman.io:443
+  - name: username
+    value: user
+  - secret: true
+    name: password
+  - secret: true
+    name: bearerToken
+  - secret: true
+    name: apiKey
+  - secret: true
+    name: token
+externalSecrets:
+  type: one-password
+  variables:
+    - name: pasword
+      secretReference: op://BrunoTestVault/login/password

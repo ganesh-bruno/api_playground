@@ -1,0 +1,30 @@
+info:
+  name: multi-message
+  type: websocket
+  seq: 2
+
+websocket:
+  url: "{{wsUrl}}"
+  headers:
+    - name: Sec-WebSocket-Protocol
+      value: chat
+  message:
+    - title: subscribe
+      selected: false
+      message:
+        type: json
+        data: |-
+          {
+            "action": "subscribe",
+            "channel": "orders"
+          }
+    - title: ping
+      selected: true
+      message:
+        type: text
+        data: ping
+  auth: inherit
+
+settings:
+  timeout: 30000
+  keepAliveInterval: 0

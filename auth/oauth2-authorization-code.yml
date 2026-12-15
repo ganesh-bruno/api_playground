@@ -1,0 +1,31 @@
+info:
+  name: oauth2-authorization-code
+  type: http
+  seq: 11
+
+http:
+  method: GET
+  url: "{{baseUrl}}/get"
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://auth.example.com/oauth2/authorize
+    accessTokenUrl: https://auth.example.com/oauth2/token
+    callbackUrl: http://localhost:8080/callback
+    credentials:
+      clientId: my-client-id
+      clientSecret: my-client-secret
+      placement: body
+    scope: openid profile email
+    pkce: true
+    tokenConfig:
+      id: credentials
+      placement:
+        header: Bearer
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

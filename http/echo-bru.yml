@@ -1,0 +1,48 @@
+info:
+  name: echo-bru
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: https://echo.usebruno.com
+  body:
+    type: json
+    data: |-
+      {
+        "title":"usebruno"
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response is JSON", () => {
+          expect(res.headers["content-type"]).to.include("application/json");
+        });
+
+        test("response echoes json body", () => {
+          expect(res.body).to.be.an("object");
+        });
+
+        test("response time is acceptable", () => {
+          expect(res.responseTime).to.be.below(5000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

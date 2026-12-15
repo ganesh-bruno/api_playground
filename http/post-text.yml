@@ -1,0 +1,41 @@
+info:
+  name: post-text
+  type: http
+  seq: 6
+
+http:
+  method: POST
+  url: "{{baseUrl}}/post"
+  headers:
+    - name: Content-Type
+      value: text/plain
+  body:
+    type: text
+    data: hello from bruno
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has data field with text content", () => {
+          expect(res.body).to.have.property("data");
+          expect(res.body.data).to.be.a("string");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

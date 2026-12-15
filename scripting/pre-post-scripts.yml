@@ -1,0 +1,46 @@
+info:
+  name: pre-post-scripts
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/get"
+  auth: inherit
+
+runtime:
+  variables:
+    - name: requestId
+      value: "{{$guid}}"
+  scripts:
+    - type: after-response
+      code: bru.getGl
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has url field", () => {
+          expect(res.body).to.have.property("url");
+        });
+
+        test("response time is acceptable", () => {
+          expect(res.responseTime).to.be.below(5000);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.url
+      operator: contains
+      value: /get
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

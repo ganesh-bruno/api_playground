@@ -1,0 +1,19 @@
+info:
+  name: say-hello-unary
+  type: grpc
+  seq: 1
+
+grpc:
+  url: "{{grpcUrl}}"
+  method: /hello.HelloService/SayHello
+  methodType: unary
+  metadata:
+    - name: x-request-id
+      value: bruno-demo
+  message:
+    - title: message 1
+      message: |-
+        {
+          "greeting": "bruno"
+        }
+  auth: inherit

@@ -1,0 +1,36 @@
+environment: 1.0
+
+name: prod
+variables:
+  - name: baseUrl
+    value: https://httpbin.org
+    enabled: true
+    secret: false
+  - name: gqlUrl
+    value: https://graphql-pokeapi.vercel.app/api/graphql
+    enabled: true
+    secret: false
+  - name: wsUrl
+    value: wss://echo.websocket.org
+    enabled: true
+    secret: false
+  - name: grpcUrl
+    value: grpc.postman.io:443
+    enabled: true
+    secret: false
+  - name: username
+    value: user
+    enabled: true
+    secret: false
+  - name: password
+    value: ""
+    enabled: true
+    secret: true
+  - name: bearerToken
+    value: ""
+    enabled: true
+    secret: true
+  - name: apiKey
+    value: ""
+    enabled: true
+    secret: true

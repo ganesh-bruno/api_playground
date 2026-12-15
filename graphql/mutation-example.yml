@@ -1,0 +1,54 @@
+info:
+  name: mutation-example
+  type: graphql
+  seq: 2
+
+graphql:
+  method: POST
+  url: https://graphqlzero.almansi.me/api
+  body:
+    query: |-
+      mutation CreatePost($input: CreatePostInput!) {
+        createPost(input: $input) {
+          id
+          title
+          body
+        }
+      }
+    variables: |-
+      {
+        "input": {
+          "title": "Hello Bruno",
+          "body": "Created via GraphQL mutation"
+        }
+      }
+  auth: inherit
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("status is 200", () => {
+          expect(res.status).to.equal(200);
+        });
+
+        test("response has data field", () => {
+          expect(res.body).to.have.property("data");
+        });
+
+        test("no graphql errors", () => {
+          expect(res.body).to.not.have.property("errors");
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: lt
+      value: "5000"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
