@@ -16,9 +16,6 @@ config:
 
 request:
   auth: inherit
-  settings:
-    http:
-      httpVersion: "2"
 bundled: false
 extensions:
   bruno:
