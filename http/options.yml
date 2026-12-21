@@ -1,7 +1,7 @@
 info:
   name: options
   type: http
-  seq: 11
+  seq: 10
 
 http:
   method: OPTIONS
@@ -32,3 +32,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+  forwardAuthorizationHeader: true

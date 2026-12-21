@@ -1,0 +1,19 @@
+info:
+  name: echo-req
+  type: http
+  seq: 7
+
+http:
+  method: POST
+  url: https://echo.usebruno.com
+  headers:
+    - name: api-key
+      value: token
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: false

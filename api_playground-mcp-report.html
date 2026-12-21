@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>api_playground · Run Report via Bruno MCP</title>
+<style>
+  :root {
+    --bg: #f6f6f4; --surface-1: #ffffff; --border: #e4e4e0;
+    --text-primary: #191919; --text-secondary: #666666; --grid: #ececec;
+    --series-1: #257de0;
+    --good: #0aac23; --serious: #f18a59; --critical: #dc3c3d;
+    --good-text: #006c10; --critical-text: #b3261e; --serious-text: #9a4a12;
+    --accent: #f4aa41; --code-bg: #f1f1ee;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111111; --surface-1: #191919; --border: #2c2c2c;
+      --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #2a2a2a;
+      --series-1: #338ced;
+      --good-text: #4cd264; --critical-text: #ff8a80; --serious-text: #f6a77f;
+      --code-bg: #222222;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text-primary);
+         font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 0 0 14px; }
+  .sub { color: var(--text-secondary); }
+  .badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+           background: var(--surface-1); border: 1px solid var(--border); font-weight: 600; font-size: 13px; }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; font-size: 12px;
+          padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
+  .pill.passed { color: var(--good-text); } .pill.failed { color: var(--critical-text); } .pill.error { color: var(--serious-text); }
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+  .grid-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; }
+  .tile .label { color: var(--text-secondary); font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+  .tile .value { font-size: 28px; font-weight: 700; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .tile .note { color: var(--text-secondary); font-size: 12px; }
+  .stackbar { display: flex; gap: 2px; height: 14px; margin: 8px 0 12px; }
+  .stackbar span { border-radius: 4px; }
+  .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .flow { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .flow code { background: var(--code-bg); padding: 6px 10px; border-radius: 8px; font-size: 12.5px; }
+  .flow .arrow { color: var(--text-secondary); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .two { grid-template-columns: 1fr; } }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { text-align: left; color: var(--text-secondary); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.req { cursor: pointer; } tr.req:hover td { background: var(--code-bg); }
+  .detail td { background: var(--code-bg); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; }
+  .detail .chk { margin: 2px 0; } .detail .chk b { color: var(--critical-text); font-weight: 600; }
+  .folder-row td { font-weight: 700; background: transparent; padding-top: 16px; }
+  .filters { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .filters button { font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 8px; cursor: pointer;
+                    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); }
+  .filters button[aria-pressed="true"] { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+  .insight { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--grid); }
+  .insight:last-child { border-bottom: 0; }
+  .insight .icon { font-size: 18px; line-height: 1.2; }
+  .insight p { margin: 2px 0 0; color: var(--text-secondary); }
+  .insight code, td code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  svg text { fill: var(--text-secondary); font-size: 11px; }
+  #tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1);
+         padding: 6px 10px; border-radius: 6px; font-size: 12px; opacity: 0; transition: opacity .1s; z-index: 10; }
+  footer { color: var(--text-secondary); font-size: 12px; text-align: center; margin-top: 28px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>api_playground: Collection Run Report</h1>
+    <div class="sub">Environment <b>dev</b> · 1 iteration · Generated 2026-12-17 · Run and analyzed by AI through the <b>Bruno MCP server</b></div>
+  </div>
+  <div class="badge"><span class="dot"></span>Powered by Bruno MCP</div>
+</header>
+
+<div class="card">
+  <h2>How this report was made</h2>
+  <div class="flow">
+    <code>list_collections</code><span class="arrow">→</span>
+    <code>get_collection_stats</code><span class="arrow">→</span>
+    <code>run_collection(env: "dev")</code><span class="arrow">→</span>
+    <code>AI analysis → HTML</code>
+  </div>
+  <p class="sub" style="margin:12px 0 0">One prompt: <i>“generate a html report for api playground collection”</i>. The AI found the collection, ran all 33 requests with Bruno's runner (scripts, tests, assertions and auth included), worked out why each failure happened, and wrote this page.</p>
+</div>
+
+<div class="grid-tiles" id="tiles"></div>
+
+<div class="card">
+  <h2>Request outcomes</h2>
+  <div class="stackbar" id="stack" role="img"></div>
+  <div class="legend" id="stackLegend"></div>
+</div>
+
+<div class="two">
+  <div class="card">
+    <h2>Collection makeup</h2>
+    <table id="makeup"></table>
+  </div>
+  <div class="card">
+    <h2>Results by folder</h2>
+    <table id="byFolder"></table>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Response time per request (ms)</h2>
+  <div class="sub" style="margin:-8px 0 8px">Requests that errored before sending are left out. Hover a bar for details.</div>
+  <div id="chart"></div>
+</div>
+
+<div class="card">
+  <h2>AI root-cause analysis</h2>
+  <div id="insights"></div>
+</div>
+
+<div class="card">
+  <h2>All requests</h2>
+  <div class="filters" id="filters"></div>
+  <table id="reqs"></table>
+</div>
+
+<footer>Generated by an AI assistant using the Bruno MCP server · Data from <code>run_collection</code> · api_playground</footer>
+</div>
+<div id="tip"></div>
+
+<script>
+const STATS = { requestCount: 33, folders: 6, environments: 2,
+  byType: { "HTTP": 24, "GraphQL": 3, "gRPC": 4, "WebSocket": 2 },
+  byMethod: { GET: 13, POST: 9, PUT: 1, PATCH: 1, DELETE: 1, HEAD: 1, OPTIONS: 1 } };
+const SUMMARY = { total: 33, passed: 21, failed: 6, errored: 6,
+  assertions: { passed: 41, failed: 8 }, tests: { passed: 41, failed: 10 }, durationMs: 21633 };
+const R = [
+ ["http/post-json","failed",200,750,[["res.body.json.name: eq bruno","expected 'usebruno' to equal 'bruno'"],["response echoes json body","expected property 'name' of 'bruno', but got 'usebruno'"]]],
+ ["http/post-form-urlencoded","passed",200,792],["http/post-multipart","passed",200,712],["http/post-xml","passed",200,759],
+ ["http/post-text","passed",200,649],["http/put","passed",200,714],["http/patch","passed",200,678],["http/delete","passed",200,723],
+ ["http/head","passed",200,648],
+ ["http/options","failed",200,651,[["response has Allow header","expected headers { …(10) } to satisfy [Function]"]]],
+ ["http/echo-bru","passed",200,1073],
+ ["auth/basic","failed",404,718,[["res.status: eq 200","expected 404 to equal 200"],["res.body.authenticated: eq true","expected undefined to equal true"],["status is 200","expected 404 to equal 200"],["authenticated is true","response is an HTML 404 page"],["response has user field","response is an HTML 404 page"]]],
+ ["auth/bearer","failed",401,839,[["res.status: eq 200","expected 401 to equal 200"],["res.body.authenticated: eq true","expected undefined to equal true"],["status is 200","expected 401 to equal 200"],["authenticated is true","expected '' to have property 'authenticated'"],["response has token field","expected '' to have property 'token'"]]],
+ ["auth/apikey","passed",200,653],
+ ["auth/digest","failed",404,653,[["res.status: eq 200","expected 404 to equal 200"],["res.body.authenticated: eq true","expected undefined to equal true"],["status is 200","expected 404 to equal 200"],["authenticated is true","response is an HTML 404 page"]]],
+ ["auth/ntlm","passed",200,0],["auth/wsse","passed",200,795],["auth/awsv4","passed",200,646],["auth/oauth1","passed",200,649],
+ ["auth/oauth2-client-credentials","passed",200,666],["auth/oauth2-password","passed",200,1039],
+ ["auth/oauth2-authorization-code","passed",200,687],["auth/oauth2-implicit","passed",200,726],
+ ["graphql/query-pokemon","failed",200,395,[["res.body.data.pokemon.name: eq Pikachu","expected 'pikachu' to equal 'Pikachu'"]]],
+ ["graphql/mutation-example","passed",200,927],["graphql/introspection","passed",200,373],
+ ["websocket/echo","error",null,0,null,"Unsupported protocol wss:"],
+ ["websocket/multi-message","error",null,0,null,"Unsupported protocol wss:"],
+ ["grpc/say-hello-unary","error",null,0,null,"Method must be a valid HTTP token [\"/HELLO.HELLOSERVICE/SAYHELLO\"]"],
+ ["grpc/lots-of-greetings-client-stream","error",null,0,null,"Method must be a valid HTTP token [\"/HELLO.HELLOSERVICE/LOTSOFGREETINGS\"]"],
+ ["grpc/lots-of-replies-server-stream","error",null,0,null,"Method must be a valid HTTP token [\"/HELLO.HELLOSERVICE/LOTSOFREPLIES\"]"],
+ ["grpc/bidi-hello","error",null,0,null,"Method must be a valid HTTP token [\"/HELLO.HELLOSERVICE/BIDIHELLO\"]"],
+ ["scripting/pre-post-scripts","passed",200,735]
+].map(([path,outcome,status,ms,checks,error]) => ({ path, folder: path.split("/")[0], name: path.split("/")[1], outcome, status, ms, checks: checks||[], error }));
+
+const INSIGHTS = [
+ ["🔐","Missing secrets in the <code>dev</code> environment (3 requests)","<code>auth/bearer</code> returned 401 and <code>auth/basic</code> and <code>auth/digest</code> returned 404, because the <code>bearerToken</code> and <code>password</code> secrets are empty. The 1Password reference is spelled <code>pasword</code>, so it never fills in <code>password</code>."],
+ ["🧪","Assertions that no longer match the API (2 requests)","<code>graphql/query-pokemon</code> expects <code>Pikachu</code>, but the API returns lowercase <code>pikachu</code>. <code>http/post-json</code> sends <code>usebruno</code> but its test expects <code>bruno</code>. In both cases the test should change, not the API."],
+ ["📭","Test expects a header the server doesn't send (1 request)","<code>http/options</code> returns 200, but httpbin's response has no <code>Allow</code> header. Relax the test or point the request at an endpoint that sends one."],
+ ["🔌","Protocols the runner can't handle yet (6 requests)","The 4 gRPC and 2 WebSocket requests errored before sending because the runner only executes HTTP and GraphQL. These aren't API bugs; run them in the Bruno app."],
+ ["✅","What's healthy","All 4 OAuth2 flows, OAuth1, AWS SigV4, WSSE, API key, every HTTP method and body type, and the scripting example passed. Requests averaged about 700 ms."]
+];
+
+const C = { passed: "var(--good)", failed: "var(--critical)", error: "var(--serious)" };
+const ICON = { passed: "✓", failed: "✕", error: "⚠" };
+const LABEL = { passed: "Passed", failed: "Failed", error: "Errored" };
+const $ = id => document.getElementById(id);
+const tip = $("tip");
+const showTip = (e, html) => { tip.innerHTML = html; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; };
+const hideTip = () => tip.style.opacity = 0;
+
+// Tiles
+const pct = (a, b) => Math.round(a / b * 100);
+const tiles = [
+  ["Requests", SUMMARY.total, `${STATS.folders} folders · ${STATS.environments} envs`],
+  ["Pass rate", pct(SUMMARY.passed, SUMMARY.total) + "%", `${SUMMARY.passed} passed`],
+  ["Tests", `${SUMMARY.tests.passed}/${SUMMARY.tests.passed + SUMMARY.tests.failed}`, `${SUMMARY.tests.failed} failed`],
+  ["Assertions", `${SUMMARY.assertions.passed}/${SUMMARY.assertions.passed + SUMMARY.assertions.failed}`, `${SUMMARY.assertions.failed} failed`],
+  ["Duration", (SUMMARY.durationMs / 1000).toFixed(1) + "s", "whole collection"],
+];
+$("tiles").innerHTML = tiles.map(([l, v, n]) => `<div class="tile"><div class="label">${l}</div><div class="value">${v}</div><div class="note">${n}</div></div>`).join("");
+
+// Stacked outcome bar
+const parts = [["passed", SUMMARY.passed], ["failed", SUMMARY.failed], ["error", SUMMARY.errored]];
+$("stack").setAttribute("aria-label", parts.map(([k, v]) => `${LABEL[k]} ${v}`).join(", "));
+$("stack").innerHTML = parts.map(([k, v]) => `<span style="flex:${v};background:${C[k]}" data-k="${k}" data-v="${v}"></span>`).join("");
+$("stack").querySelectorAll("span").forEach(s => {
+  s.onmousemove = e => showTip(e, `${ICON[s.dataset.k]} ${LABEL[s.dataset.k]}: <b>${s.dataset.v}</b> (${pct(+s.dataset.v, SUMMARY.total)}%)`);
+  s.onmouseleave = hideTip;
+});
+$("stackLegend").innerHTML = parts.map(([k, v]) => `<span><i style="background:${C[k]}"></i>${ICON[k]} ${LABEL[k]} <b>${v}</b></span>`).join("");
+
+// Makeup
+$("makeup").innerHTML = `<tr><th>Type</th><th class="num">Requests</th></tr>` +
+  Object.entries(STATS.byType).map(([k, v]) => `<tr><td>${k}</td><td class="num">${v}</td></tr>`).join("") +
+  `<tr><th style="padding-top:14px">Method</th><th class="num"></th></tr>` +
+  Object.entries(STATS.byMethod).map(([k, v]) => `<tr><td><code>${k}</code></td><td class="num">${v}</td></tr>`).join("");
+
+// By folder
+const folders = [...new Set(R.map(r => r.folder))];
+$("byFolder").innerHTML = `<tr><th>Folder</th><th class="num">✓ Passed</th><th class="num">✕ Failed</th><th class="num">⚠ Errored</th></tr>` +
+  folders.map(f => {
+    const rs = R.filter(r => r.folder === f), c = k => rs.filter(r => r.outcome === k).length;
+    return `<tr><td>${f}/</td><td class="num">${c("passed")}</td><td class="num">${c("failed")}</td><td class="num">${c("error")}</td></tr>`;
+  }).join("");
+
+// Response time chart (single series, horizontal bars)
+(function chart() {
+  const data = R.filter(r => r.outcome !== "error" && r.ms > 0);
+  const W = 1060, rowH = 22, padL = 230, padR = 50, padT = 8, H = padT + data.length * rowH + 24;
+  const max = Math.ceil(Math.max(...data.map(d => d.ms)) / 200) * 200;
+  const x = v => padL + (v / max) * (W - padL - padR);
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Response time per request">`;
+  for (let t = 0; t <= max; t += 200) s += `<line x1="${x(t)}" x2="${x(t)}" y1="${padT}" y2="${H - 20}" stroke="var(--grid)"/><text x="${x(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`;
+  data.forEach((d, i) => {
+    const y = padT + i * rowH, w = x(d.ms) - padL;
+    s += `<g class="bar" data-i="${i}"><rect x="0" y="${y}" width="${W}" height="${rowH}" fill="transparent"/>
+      <text x="${padL - 10}" y="${y + 15}" text-anchor="end">${d.path}</text>
+      <path d="M${padL},${y + 5} h${w - 4} a4,4 0 0 1 4,4 v4 a4,4 0 0 1 -4,4 h-${w - 4} z" fill="var(--series-1)"/>
+      <text x="${x(d.ms) + 6}" y="${y + 15}">${d.outcome === "failed" ? "✕ " : ""}${d.ms}</text></g>`;
+  });
+  $("chart").innerHTML = s + "</svg>";
+  $("chart").querySelectorAll(".bar").forEach(g => {
+    const d = data[g.dataset.i];
+    g.onmousemove = e => showTip(e, `<b>${d.path}</b><br>${d.ms} ms · HTTP ${d.status} · ${ICON[d.outcome]} ${LABEL[d.outcome]}`);
+    g.onmouseleave = hideTip;
+  });
+})();
+
+// Insights
+$("insights").innerHTML = INSIGHTS.map(([i, t, p]) => `<div class="insight"><div class="icon">${i}</div><div><b>${t}</b><p>${p}</p></div></div>`).join("");
+
+// Requests table with filter
+let filter = "all";
+const counts = { all: R.length, passed: SUMMARY.passed, failed: SUMMARY.failed, error: SUMMARY.errored };
+function renderFilters() {
+  $("filters").innerHTML = ["all", "passed", "failed", "error"].map(k =>
+    `<button aria-pressed="${filter === k}" data-k="${k}">${k === "all" ? "All" : ICON[k] + " " + LABEL[k]} (${counts[k]})</button>`).join("");
+  $("filters").querySelectorAll("button").forEach(b => b.onclick = () => { filter = b.dataset.k; renderFilters(); renderTable(); });
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function renderTable() {
+  let h = `<tr><th>Request</th><th>Outcome</th><th class="num">Status</th><th class="num">Time (ms)</th><th>Issue</th></tr>`;
+  folders.forEach(f => {
+    const rs = R.filter(r => r.folder === f && (filter === "all" || r.outcome === filter));
+    if (!rs.length) return;
+    h += `<tr class="folder-row"><td colspan="5">${f}/</td></tr>`;
+    rs.forEach((r, i) => {
+      const id = `${f}-${i}`, issue = r.error ? esc(r.error) : r.checks.length ? `${r.checks.length} failed check${r.checks.length > 1 ? "s" : ""} ▸` : "";
+      h += `<tr class="req" data-id="${id}"><td>${r.name}</td><td><span class="pill ${r.outcome}">${ICON[r.outcome]} ${LABEL[r.outcome]}</span></td>
+        <td class="num">${r.status ?? "—"}</td><td class="num">${r.outcome === "error" ? "—" : r.ms}</td><td class="sub">${issue}</td></tr>`;
+      if (r.checks.length) h += `<tr class="detail" id="d-${id}" hidden><td colspan="5">${r.checks.map(([n, e]) => `<div class="chk"><b>✕ ${esc(n)}</b>: ${esc(e)}</div>`).join("")}</td></tr>`;
+    });
+  });
+  $("reqs").innerHTML = h;
+  $("reqs").querySelectorAll("tr.req").forEach(tr => tr.onclick = () => { const d = $("d-" + tr.dataset.id); if (d) d.hidden = !d.hidden; });
+}
+renderFilters(); renderTable();
+</script>
+</body>
+</html>
