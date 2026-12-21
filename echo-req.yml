@@ -6,9 +6,6 @@ info:
 http:
   method: POST
   url: https://echo.usebruno.com
-  headers:
-    - name: api-key
-      value: token
   auth: inherit
 
 settings:
